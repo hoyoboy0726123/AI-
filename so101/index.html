@@ -2021,8 +2021,18 @@ if __name__ == &quot;__main__&quot;:
       <figure style="max-width:620px"><div class="photo"><img src="assets/img/studio/studio_off.webp" alt="深色畫面寫著手臂工作室還沒啟動，請雙擊桌面上的手臂工作室圖示，這個畫面會自動接上" width="1000" height="640" loading="lazy"></div><figcaption>程式還沒啟動時，App 會顯示這個畫面。</figcaption></figure>
       <div class="note tip"><b class="k">要不要另外裝 LeLab</b><p>不用。手臂工作室裡面已經包含中文版 LeLab，按上面的「進階功能」就會打開。如果兩個都裝了，一次只能開一個。</p></div>
       <div class="note tip"><b class="k">出現「8000 連接埠已經有程式在用」</b><p>多半是 LeLab 還開著。執行 <code>armstudio --stop</code>，再重新啟動。</p></div>
-      <div class="note tip"><b class="k">怎麼更新</b><p>GitHub 有新版本時，不會自動升級。先放鬆手臂，在放 <code>AI-</code> 資料夾的那一層，一行一行執行下面的指令。桌面圖示和裝好的 App 都不用重裝，下次打開就是新畫面；錄好的動作和校正也會保留。</p></div>
-      <div class="codeblk"><div class="cap"><span>更新手臂工作室</span><button class="btn" type="button" data-copy>複製</button></div><pre>armstudio --stop
+      <h4>有新版本時怎麼更新</h4>
+      <p>電腦有連上網路時，手臂工作室會自己檢查 GitHub 有沒有新版本。有的話，畫面上方會出現黃色的「有新版本」按鈕。它只會提醒，你按了才會更新。</p>
+      <ol class="do">
+        <li><strong>放鬆手臂。</strong>先用手扶住，再按「放鬆手臂」。手臂還在出力、正在動作，或這台電腦正在訓練 AI 時，它不會讓你更新。</li>
+        <li><strong>按「有新版本」，看看多了什麼，再按「現在更新」。</strong></li>
+        <li><strong>等它自己完成。</strong>大約要幾分鐘，畫面會顯示進度。Windows 會換成一個新的黑色視窗，請不要關。</li>
+        <li><strong>看到「已經更新到…版」就好了。</strong>重新按「連線」就能繼續用。錄好的動作和校正都會保留，桌面圖示和裝好的 App 也不用重裝。</li>
+      </ol>
+      <figure style="max-width:820px"><div class="photo"><img src="assets/img/studio/studio_update.webp" alt="畫面上方有黃色的有新版本按鈕，中間的視窗列出新版本多了什麼，下面有取消和現在更新兩個按鈕" width="1360" height="800" loading="lazy"></div><figcaption>按「有新版本」後的畫面。版本號和內容是示範用的例子。</figcaption></figure>
+      <div class="note tip"><b class="k">想自己檢查</b><p>右邊最下面會寫目前的版本，按旁邊的「檢查更新」。</p></div>
+      <div class="note tip"><b class="k">更新沒有成功</b><p>畫面會寫原因。大多數情況下舊版會自動重新打開，可以照常使用。如果打不開，或它說要手動更新，就在放 <code>AI-</code> 資料夾的那一層，一行一行執行下面的指令。1.0 版還沒有更新按鈕，也用這個方法。</p></div>
+      <div class="codeblk"><div class="cap"><span>手動更新手臂工作室</span><button class="btn" type="button" data-copy>複製</button></div><pre>armstudio --stop
 git -C AI- pull
 uv tool install --force --reinstall-package arm-studio --reinstall-package lelab --torch-backend auto --with-executables-from huggingface_hub ./AI-/arm-studio</pre></div>
       <label class="check"><input type="checkbox" id="ck-s01"><span><b>檢查點</b>雙擊桌面的「手臂工作室」後，左邊看得到 3D 手臂，右邊有「連線」按鈕。</span></label>
