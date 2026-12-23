@@ -362,7 +362,7 @@ function TrainForm() {
           {gpu && !gpu.cuda_available && (
             <p className="notice warn">
               {gpu.mismatch
-                ? "電腦有顯示卡，但目前用不到，訓練會非常慢。照手冊 T-04 重裝後再訓練。"
+                ? "電腦有顯示卡，但目前用不到，訓練會非常慢。照手冊 S-06 重裝後再訓練。"
                 : "這台電腦沒有可用的 NVIDIA 顯示卡，訓練會非常慢。"}
             </p>
           )}

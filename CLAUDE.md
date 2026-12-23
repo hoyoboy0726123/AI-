@@ -122,6 +122,7 @@ uv tool install --force --reinstall-package arm-studio --reinstall-package lelab
 ## 手臂工作室（arm-studio）
 
 - 安全規則都在 `arm_studio/session.py`：出力前先把目標設成現在位置、限速、被擋住就停、停止時撐住。改這個檔案一定要跑測試，新行為要加測試。
+- 使用說明在手冊 S-01 到 S-07（`so101-sop/src/content_61_studio.html`）。改了按鈕文字、停止條件或訊息，手冊要一起改。
 - 不要改 `lelab-zh` 的程式碼來配合它；需要 LeLab 的功能就呼叫它的 API。
 - 檢查：在 `arm-studio` 執行 `PYTHONPATH=.:../lelab-zh python -m pytest`、`ruff check .`；在 `arm-studio/ui` 執行 `npm ci`、`npm test`、`npm run build`。
 - 還沒有在實體手臂上跑過。第一次實機測試照 README 的「第一次接上真的手臂」。

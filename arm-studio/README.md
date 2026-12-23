@@ -3,6 +3,8 @@
 給零基礎使用者的 SO-101 操作介面：插上線、按「連線」、校正一次，就能用手教手臂做動作。
 底層是開源的 [LeLab](https://github.com/huggingface/leLab) 和 [LeRobot](https://github.com/huggingface/lerobot) 0.7.0，LeLab 原本的功能全部都在，按上面的「進階功能」就會打開。
 
+圖文使用說明在手冊的 [S-01 到 S-07](https://hoyoboy0726123.github.io/AI-/so101/#s01)。
+
 ## 安裝
 
 先裝好 [uv](https://docs.astral.sh/uv/) 和 Git，在這個 repo 的最上層資料夾執行：

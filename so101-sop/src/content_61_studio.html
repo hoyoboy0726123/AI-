@@ -1,0 +1,183 @@
+<section class="part" id="p9" data-phase="S" data-toc="延伸　手臂工作室（最簡單）">
+  <div class="part-head">
+    <span class="tag">延伸</span>
+    <h2>手臂工作室：連線、校正、錄動作</h2>
+    <p>手臂工作室是我們自己做的操作軟體，全中文，給第一次碰機械手臂的人用。不用填連接埠和設定值：按「連線」，第一次校正一下，就能用手或主控臂教手臂做動作，再讓它照著重播。畫面左邊有一支 3D 手臂，會跟著真的手臂即時動。</p>
+  </div>
+
+  <div class="note warn"><b class="k">1.0 版還沒有在真的手臂上跑過</b><p>目前用虛擬手臂和模擬馬達測試過。第一次接真的手臂，請照 <a href="#s04">S-04</a> 的順序，從很小、很慢的動作開始，手放在執行臂的電源旁。</p></div>
+
+  <div class="tbl">
+    <table>
+      <thead><tr><th>想做的事</th><th>用哪一個</th></tr></thead>
+      <tbody>
+        <tr><td>教手臂一個固定動作，照原樣重播</td><td><strong>手臂工作室</strong>：<a href="#s04">S-04</a>、<a href="#s05">S-05</a></td></tr>
+        <tr><td>雙臂遙控、用滑桿移動單一關節</td><td><strong>手臂工作室</strong>：<a href="#s05">S-05</a></td></tr>
+        <tr><td>東西的位置每次不一樣，要 AI 看著攝影機做</td><td><strong>手臂工作室</strong>的「訓練 AI」：<a href="#s06">S-06</a></td></tr>
+        <tr><td>逐格看錄好的資料、雲端訓練、所有進階設定</td><td>LeLab：<a href="#l01">L-01</a> 起，從手臂工作室按「進階功能」也能打開</td></tr>
+        <tr><td>設定馬達 ID、力感測、推按鍵</td><td>手冊的指令：<a href="#a07">A-07</a>、<a href="#c02">C-02</a>、<a href="#p2">階段 B</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">開始前，執行臂要先組裝好、馬達 ID 都設定好（階段 A）。主控臂不是必要的，只有執行臂也能用手教。手臂工作室架在 LeLab 和 LeRobot 0.7.0 上，原始碼在 <a href="https://github.com/hoyoboy0726123/AI-/tree/claude/project-review-sos0lj/arm-studio" target="_blank" rel="noopener">GitHub 的 arm-studio 資料夾</a>。本章截圖是 1.0 版的示意畫面，版面和按鈕和實際一樣，手臂姿勢、連接埠和數字是假的。</p>
+
+  <article class="step" id="s01">
+    <header><span class="code">S-01</span><h3>安裝與啟動</h3></header>
+    <div class="body">
+      <ol class="do">
+        <li><strong>安裝 uv。</strong>Windows 在 Miniforge Prompt 執行第一行，macOS 和 Linux 在終端機執行第二行。裝完把視窗關掉，重新開一個。以前裝過就跳過。</li>
+      </ol>
+      <div class="codeblk"><div class="cap"><span>Windows</span><button class="btn" type="button" data-copy>複製</button></div><pre>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</pre></div>
+      <div class="codeblk"><div class="cap"><span>macOS / Linux</span><button class="btn" type="button" data-copy>複製</button></div><pre>curl -LsSf https://astral.sh/uv/install.sh | sh</pre></div>
+      <ol class="do" start="2">
+        <li><strong>下載程式。</strong>這一步要用到 git。Windows 請在 Miniforge Prompt 先執行 <code>conda activate lerobot</code>，<a href="#a05">A-05</a> 裝的 git 就在這個環境裡。如果以前照 L-01 下載過，已經有 <code>AI-</code> 資料夾，就改成執行第二行更新它。</li>
+      </ol>
+      <div class="codeblk"><div class="cap"><span>第一次下載</span><button class="btn" type="button" data-copy>複製</button></div><pre>git clone -b claude/project-review-sos0lj --single-branch https://github.com/hoyoboy0726123/AI-.git</pre></div>
+      <div class="codeblk"><div class="cap"><span>已經有 AI- 資料夾：更新</span><button class="btn" type="button" data-copy>複製</button></div><pre>git -C AI- pull</pre></div>
+      <ol class="do" start="3">
+        <li><strong>安裝。</strong>在放 <code>AI-</code> 資料夾的那一層執行。第一次會下載 PyTorch 等大型套件，要等一段時間，硬碟也要留幾 GB。</li>
+      </ol>
+      <div class="codeblk"><div class="cap"><span>安裝或更新手臂工作室</span><button class="btn" type="button" data-copy>複製</button></div><pre>uv tool install --force --reinstall-package arm-studio --reinstall-package lelab --torch-backend auto --with-executables-from huggingface_hub ./AI-/arm-studio</pre></div>
+      <ol class="do" start="4">
+        <li><strong>啟動。</strong>以後每次要用，執行 <code>armstudio</code> 就好，瀏覽器會自動打開 <code>http://127.0.0.1:8000/studio/</code>。第一次啟動比較慢，可能要等一分鐘。使用期間這個黑色視窗不要關。</li>
+      </ol>
+      <div class="codeblk"><div class="cap"><span>啟動手臂工作室</span><button class="btn" type="button" data-copy>複製</button></div><pre>armstudio</pre></div>
+      <ol class="do" start="5">
+        <li><strong>結束。</strong>先用手扶住手臂，在畫面上按「放鬆手臂」，再回到黑色視窗按 <kbd>Ctrl</kbd> + <kbd>C</kbd>。</li>
+      </ol>
+      <div class="note tip"><b class="k">要不要另外裝 LeLab</b><p>不用。手臂工作室裡面已經包含中文版 LeLab，按上面的「進階功能」就會打開。如果兩個都裝了，一次只能開一個。</p></div>
+      <div class="note tip"><b class="k">出現「8000 連接埠已經有程式在用」</b><p>上一次的手臂工作室或 LeLab 還沒關掉。執行 <code>armstudio --stop</code>，再重新執行 <code>armstudio</code>。</p></div>
+      <label class="check"><input type="checkbox" id="ck-s01"><span><b>檢查點</b>執行 <code>armstudio</code> 後，瀏覽器自動打開，左邊看得到 3D 手臂，右邊有「連線」按鈕。</span></label>
+    </div>
+  </article>
+
+  <article class="step" id="s02">
+    <header><span class="code">S-02</span><h3>先用虛擬手臂練習</h3></header>
+    <div class="body">
+      <p>不用接任何東西，就能把整個流程走一遍。先玩熟按鈕的位置，之後接真的手臂比較不會緊張。</p>
+      <figure><div class="photo"><img src="assets/img/studio/studio_connect.webp" alt="手臂工作室剛打開的畫面：左邊是黃色 3D 手臂，右邊有綠色的連線按鈕，下面有一行先用虛擬手臂體驗" width="1360" height="800" loading="lazy"></div><figcaption>剛打開的畫面。<ol class="marks"><li>「連線」：接好真的手臂時按這顆。</li><li>「手邊沒有手臂？先用虛擬手臂體驗」：練習時按這行。</li></ol></figcaption></figure>
+      <ol class="do">
+        <li><strong>按「手邊沒有手臂？先用虛擬手臂體驗」。</strong>左上角會出現「體驗模式」。</li>
+        <li><strong>按「用手教」。</strong>體驗模式沒有真的手臂可以扳，右邊會出現滑桿，拖拉滑桿代替用手移動。</li>
+        <li><strong>按紅色的「錄好了，停止」。</strong>動作會自動存到「我的動作」。</li>
+        <li><strong>按「播放」。</strong>3D 手臂會照著做一次。播到一半按空白鍵，練習一下怎麼停。</li>
+        <li><strong>練習完中斷連線。</strong>按「放鬆手臂」，再點開最下面的「虛擬手臂已連上」，按「中斷連線」。</li>
+      </ol>
+      <label class="check"><input type="checkbox" id="ck-s02"><span><b>檢查點</b>用虛擬手臂錄了一個動作、播放過，也用空白鍵停過一次。</span></label>
+    </div>
+  </article>
+
+  <article class="step" id="s03">
+    <header><span class="code">S-03</span><h3>連線與校正</h3></header>
+    <div class="body">
+      <div class="note warn"><b class="k">先確認電源</b><p>主控臂一律用 5V，執行臂用它馬達對應的電源，詳見 <a href="#a15">A-15</a>。手臂工作室靠電壓分辨兩支手臂；它看到主控臂接到 12V 會拒絕連線並警告，但那時電已經通了，所以插電之前自己要先看清楚。</p></div>
+      <ol class="do">
+        <li><strong>接上電源和 USB，按「連線」。</strong>它會自動找到手臂，不用填連接埠。連線時手臂不會出力，也不會動。</li>
+        <li><strong>以前校準過，會直接跳到主畫面。</strong>它會沿用 <a href="#a16">A-16</a>、<a href="#c04">C-04</a> 或 LeLab 存好的校準檔。用手慢慢動一下手臂，看 3D 手臂的姿勢是不是跟真的一樣；一樣就直接到 <a href="#s04">S-04</a>。</li>
+        <li><strong>沒校準過，會出現「校正執行臂」。</strong>用手把手臂扶成半透明手臂的樣子，扶好再按「擺好了，開始校正」。校正全程手臂都不會出力，要一直用手扶著。</li>
+      </ol>
+      <figure><div class="photo"><img src="assets/img/studio/studio_calib.webp" alt="校正畫面：左邊是一支半透明的手臂示範姿勢，右邊寫著校正執行臂和兩個步驟，下面是擺好了開始校正按鈕" width="1360" height="800" loading="lazy"></div><figcaption><ol class="marks"><li>照這支半透明手臂擺：每個關節都在正中間，夾爪開一半。可以用滑鼠拖拉畫面，從不同角度看。</li><li>擺好才按「擺好了，開始校正」。</li></ol></figcaption></figure>
+      <ol class="do" start="4">
+        <li><strong>把每個關節轉到兩端。</strong>一次一個，慢慢推到底，再推到另一邊。畫面會提示現在該轉哪一個。手腕旋轉也要轉，要轉大半圈。</li>
+        <li><strong>六條都變綠，按「完成校正」。</strong>有接主控臂的話，接著會出現「校正主控臂」，做法一樣。</li>
+      </ol>
+      <figure><div class="photo"><img src="assets/img/studio/studio_ranges.webp" alt="校正進行中：右邊列出六個關節的進度條，前三條是綠色並寫著完成，第四條手腕上下到 62%，下面是完成校正按鈕" width="1360" height="800" loading="lazy"></div><figcaption><ol class="marks"><li>綠色和「完成」：這個關節好了。</li><li>黃底的是現在要轉的關節。</li><li>六條都完成，「完成校正」才能按。</li></ol></figcaption></figure>
+      <div class="note tip"><b class="k">有一條一直到不了 100%</b><p>先確認有沒有真的推到底。真的已經到底了，按「已經推到底了，就用這樣」。這顆按鈕要六個關節都轉過一定的範圍才會出現。</p></div>
+      <div class="note tip"><b class="k">3D 手臂和真的手臂姿勢不一樣</b><p>點開最下面的「執行臂、主控臂已連上」，按那支手臂的「重新校正」。舊的校準檔會留一份備份。</p></div>
+      <div class="note tip"><b class="k">兩支手臂認反了</b><p>兩支手臂電壓一樣時，它分不出來。點開同一個地方，按「對調執行臂和主控臂」，它會記住。</p></div>
+      <label class="check"><input type="checkbox" id="ck-s03"><span><b>檢查點</b>右邊出現「教它一個新動作」；用手動手臂時，3D 手臂跟著動，姿勢也一樣。</span></label>
+    </div>
+  </article>
+
+  <article class="step" id="s04">
+    <header><span class="code">S-04</span><h3>用手教第一個動作，再播放</h3></header>
+    <div class="body">
+      <p>第一次用真的手臂，請照這個順序：小動作、先預覽、最慢速度、練習停止。</p>
+      <div class="note warn"><b class="k">手臂會自己動的時候</b><p>桌面清空，人站在手臂碰不到的地方，手放在執行臂的電源旁。不對勁就按空白鍵；按了沒停，直接關電源，手臂會掉下來。</p></div>
+      <ol class="do">
+        <li><strong>按「用手教」。</strong>先用手扶住手臂，再按「我扶好了，開始」。倒數 3 秒後手臂會完全放鬆，沒扶著會掉下來。</li>
+        <li><strong>扳動手臂，做一個 3 秒左右、幅度很小的動作。</strong>例如底座左右轉一點點。慢慢來，頭尾停頓的部分它會自動剪掉。</li>
+        <li><strong>按「錄好了，停止」或空白鍵。</strong>動作會自動存檔，手臂會自己撐住，這時手才可以放開。</li>
+      </ol>
+      <figure><div class="photo"><img src="assets/img/studio/studio_record.webp" alt="錄製中的畫面：3D 手臂的夾爪後面有一條移動軌跡，右邊有這次不要重來，最下面是紅色的錄好了停止按鈕" width="1360" height="800" loading="lazy"></div><figcaption><ol class="marks"><li>夾爪走過的路線。</li><li>「這次不要，重來」：錄壞了按這顆，不會存檔。</li><li>「錄好了，停止」：結束並存檔，也可以按空白鍵。</li></ol></figcaption></figure>
+      <ol class="do" start="4">
+        <li><strong>按「預覽」。</strong>半透明的手臂會示範一次，真的手臂不會動。確認路線不會撞到東西，再按「停止預覽」。</li>
+        <li><strong>速度選「很慢」，次數選「1 次」，按「播放」。</strong>手臂會先慢慢移到動作的起點，再開始做。</li>
+        <li><strong>播到一半按空白鍵。</strong>確認它會停在原地並撐住。</li>
+        <li><strong>都正常，再完整播一次。</strong>之後才慢慢把速度往上調。</li>
+      </ol>
+      <figure><div class="photo"><img src="assets/img/studio/studio_preview.webp" alt="預覽中的畫面：黃色手臂不動，旁邊有半透明手臂示範動作；右邊我的動作清單有播放、速度、次數、停止預覽和刪除" width="1360" height="800" loading="lazy"></div><figcaption><ol class="marks"><li>點動作名稱就能改名。</li><li>「播放」：真的手臂會動。</li><li>速度：很慢、慢、原速、快。</li><li>次數：1 次、3 次、10 次、一直重複。</li><li>「預覽」：只有半透明手臂會動，再按一次停止。</li></ol></figcaption></figure>
+      <div class="note tip"><b class="k">重播是照原樣做</b><p>手臂不會看東西在哪裡，只會走同樣的路線。所以手臂底座要固定，東西每次要放在同一個位置。位置會變的任務，用 <a href="#s06">S-06</a> 的 AI。</p></div>
+      <label class="check"><input type="checkbox" id="ck-s04"><span><b>檢查點</b>手臂用「很慢」播完一個小動作，而且試過按空白鍵會停下來撐住。</span></label>
+    </div>
+  </article>
+
+  <article class="step" id="s05">
+    <header><span class="code">S-05</span><h3>用主控臂教、遙控、看儀表板</h3></header>
+    <div class="body">
+      <figure><div class="photo"><img src="assets/img/studio/studio_ready.webp" alt="主畫面：左邊是 3D 手臂、夾爪位置和六個關節的角度溫度，右邊有用手教、用主控臂教、只遙控不錄、用滑桿操作、放鬆手臂，以及我的動作清單" width="1360" height="800" loading="lazy"></div><figcaption>主畫面。<ol class="marks"><li>「用手教」：直接扳動手臂。</li><li>「用主控臂教」：拿著主控臂的把手遙控。</li><li>「放鬆手臂」：手臂撐住時才會出現。先扶好再按，手臂會掉下來。</li><li>每個關節的角度和馬達溫度。</li><li>夾爪尖端的位置：離桌面幾公分、往前伸幾公分、偏左或偏右。地上每一圈是 10 公分。</li><li>切換視角；也可以用滑鼠拖拉、滾輪縮放。</li></ol></figcaption></figure>
+      <ol class="do">
+        <li><strong>用主控臂教。</strong>按「用主控臂教」，再按「準備好了，開始」。執行臂會先慢慢移到和主控臂一樣的姿勢，追上之後才開始錄。做完按「錄好了，停止」。</li>
+        <li><strong>只想遙控。</strong>按「只遙控不錄」。</li>
+        <li><strong>只動一個關節。</strong>按「用滑桿操作」，拖拉滑桿，手臂會慢慢移過去。適合微調位置。</li>
+        <li><strong>看溫度。</strong>右上角顯示「偏熱」時讓手臂休息一下。撐住不動也會發熱，不用的時候記得扶好、按「放鬆手臂」。</li>
+      </ol>
+      <label class="check"><input type="checkbox" id="ck-s05"><span><b>檢查點</b>用主控臂錄了一個動作並播放成功；知道在哪裡看溫度。</span></label>
+    </div>
+  </article>
+
+  <article class="step" id="s06">
+    <header><span class="code">S-06</span><h3>訓練 AI：錄示範、訓練、讓 AI 操作</h3></header>
+    <div class="body">
+      <p>東西的位置每次會變，才需要訓練 AI。攝影機怎麼裝、怎麼示範才學得好，請看 <a href="#t01">T-01</a> 和 <a href="#t03">T-03</a>；這裡說明在手臂工作室要按哪裡。要有主控臂、至少一支攝影機，訓練要有 NVIDIA 顯示卡。</p>
+      <div class="note warn"><b class="k">這一頁沒有手臂工作室的保護</b><p>「訓練 AI」和「進階功能」用的是 LeLab 的控制方式：不會限速、被擋住不會自動停，結束時手臂會放鬆掉下來。開始前先把兩支手臂擺成差不多的姿勢，結束前先扶好。</p></div>
+      <figure><div class="photo"><img src="assets/img/studio/studio_ai.webp" alt="訓練 AI 分頁：上面有錄示範、訓練、讓 AI 操作三個步驟，下面填要教它做什麼、示範幾次、每次最多幾秒，選擇桌面和手腕攝影機，最下面是開始錄示範" width="1360" height="800" loading="lazy"></div><figcaption>「訓練 AI」的第一步，攝影機畫面是測試圖。<ol class="marks"><li>三個步驟，照順序做。</li><li>用一句話寫要教它做什麼。</li><li>選每支攝影機的用途：桌面攝影機或手腕攝影機。</li><li>「開始錄示範」。</li><li>「進階功能」：打開完整的 LeLab。</li></ol></figcaption></figure>
+      <ol class="do">
+        <li><strong>錄示範。</strong>用主控臂做一次完整的任務，按「這次做完了」，把東西擺回去，再做下一次。失誤就按「這次失誤，重錄」。第一次先錄 10 次熟悉流程，正式訓練建議 50 次左右，每次把東西放在稍微不同的位置。</li>
+        <li><strong>訓練。</strong>選剛剛錄的示範，按「開始訓練」。訓練步數會自動算。訓練時手臂不會動，筆電要插電、不要睡眠。</li>
+        <li><strong>讓 AI 操作。</strong>選訓練好的 AI，「讓它動幾秒」第一次設 20 秒以內，按「開始」。手放在執行臂的電源旁，不對勁就按空白鍵或關電源。</li>
+      </ol>
+      <div class="note tip"><b class="k">畫面說「電腦有顯示卡，但目前用不到」</b><p>裝到只能用 CPU 的 PyTorch 了。在放 <code>AI-</code> 資料夾的那一層執行下面的指令重裝，RTX 50 系列要用 <code>cu128</code>。驅動程式的檢查方式在 <a href="#t04">T-04</a>。</p></div>
+      <div class="codeblk"><div class="cap"><span>手臂工作室，換成 GPU 版</span><button class="btn" type="button" data-copy>複製</button></div><pre>uv tool install --force --reinstall --torch-backend cu128 --with-executables-from huggingface_hub ./AI-/arm-studio</pre></div>
+      <label class="check"><input type="checkbox" id="ck-s06"><span><b>檢查點</b>三個步驟各走過一次；AI 第一次操作用 20 秒以內，全程有人在旁邊。</span></label>
+    </div>
+  </article>
+
+  <article class="step" id="s07">
+    <header><span class="code">S-07</span><h3>它什麼時候會自己停、看到訊息怎麼辦</h3></header>
+    <div class="body">
+      <p>在「教手臂動作」這一頁，遇到下面的情況程式會自己停。這些保護不能取代站在旁邊、手放在電源旁的人。</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>情況</th><th>手臂會怎樣</th></tr></thead>
+          <tbody>
+            <tr><td>按紅色「停止」或空白鍵</td><td>停在原地並撐住</td></tr>
+            <tr><td>被東西擋住，差超過 20 度、持續 0.5 秒</td><td>停下來，不再往前頂</td></tr>
+            <tr><td>瀏覽器關掉超過 3 秒</td><td>停下來並撐住</td></tr>
+            <tr><td>主控臂斷線</td><td>執行臂停下來並撐住</td></tr>
+            <tr><td>馬達到 70°C</td><td>停下來，提醒放鬆休息</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>畫面上的訊息</th><th>處理方式</th></tr></thead>
+          <tbody>
+            <tr><td>沒有找到手臂</td><td>插好 USB 線和電源，再按「再試一次」</td></tr>
+            <tr><td>找到 USB 了，但馬達沒有回應</td><td>看手臂電源有沒有插、驅動板的燈有沒有亮；Waveshare 跳線要在 B</td></tr>
+            <tr><td>手臂少了馬達…</td><td>檢查訊息裡那一顆前後的三芯線有沒有插緊</td></tr>
+            <tr><td>被別的程式用著，打不開</td><td>關掉其他控制手臂的程式，例如 <code>lerobot-teleoperate</code></td></tr>
+            <tr><td>主控臂只能用 5V 電源</td><td><strong>馬上拔掉主控臂的電源</strong>，換成 5V 再重新連線</td></tr>
+            <tr><td>有關節轉過頭，刻度跳掉了</td><td>把每個關節擺回正中間，重新校正</td></tr>
+            <tr><td>手臂好像被東西擋住了</td><td>把東西移開，再試一次</td></tr>
+            <tr><td>手臂還在出力</td><td>先扶住手臂，按「放鬆手臂」，再做原本要做的事</td></tr>
+            <tr><td>和手臂工作室的程式斷線了</td><td>手臂還在動就直接關執行臂的電源；再看黑色視窗還在不在，不在就重新執行 <code>armstudio</code></td></tr>
+            <tr><td>停止指令沒有送到手臂</td><td><strong>直接關掉執行臂的電源</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note tip"><b class="k">錄好的動作存在哪裡</b><p>在使用者資料夾的 <code>.cache/huggingface/lerobot/arm_studio/motions</code>，一個動作一個檔案。要換電腦或備份，複製這個資料夾就好；換到另一支手臂上播放前，一定要先預覽，再用「很慢」試。</p></div>
+      <label class="check"><input type="checkbox" id="ck-s07"><span><b>檢查點</b>知道怎麼停手臂，也知道按了沒停時要直接關電源。</span></label>
+    </div>
+  </article>
+</section>

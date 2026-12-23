@@ -2,7 +2,7 @@
   <div class="part-head">
     <span class="tag">延伸</span>
     <h2>攝影機與第一次 AI 訓練</h2>
-    <p>讓執行臂「看示範、學動作」：用主控臂示範同一個任務很多次，LeLab 把攝影機畫面和關節角度錄下來，再用 GPU 訓練出一個策略模型，之後執行臂看著攝影機就能自己做。這一章全部用中文版 LeLab 操作，請先完成 <a href="#l01">L-01</a> 到 <a href="#l04">L-04</a>，確定雙臂遙控正常。</p>
+    <p>讓執行臂「看示範、學動作」：用主控臂示範同一個任務很多次，LeLab 把攝影機畫面和關節角度錄下來，再用 GPU 訓練出一個策略模型，之後執行臂看著攝影機就能自己做。這一章用中文版 LeLab 操作；想要更簡單的畫面，錄示範、訓練、讓 AI 操作的按鈕在<a href="#s06">手臂工作室 S-06</a>，攝影機和示範的訣竅兩邊通用。請先完成 <a href="#l01">L-01</a> 到 <a href="#l04">L-04</a>，確定雙臂遙控正常。</p>
   </div>
 
   <div class="note tip"><b class="k">什麼任務適合訓練</b><p>每次位置或角度不一樣、要「看了才知道怎麼動」的任務，例如從桌上不同位置拿起手把放進治具。位置固定、要精準力量的按鍵測試，還是用<a href="#p2">階段 B</a> 的程式控制比較準。官方建議的第一個任務：把同一個東西從幾個不同位置拿起來，放進盒子。</p></div>
@@ -102,6 +102,7 @@
       <ol class="do" start="3">
         <li><strong>確認有用到 GPU。</strong>執行 <code>lelab</code>。終端機如果出現 <code>NVIDIA GPU detected but PyTorch can't use CUDA</code>，就是還在用 CPU 版：把指令裡的 <code>auto</code> 改成 <code>cu128</code> 再裝一次。沒出現這行就是好了。</li>
       </ol>
+      <div class="note tip"><b class="k">用手臂工作室訓練的話</b><p>手臂工作室有自己的一套 PyTorch，要另外重裝，指令在 <a href="#s06">S-06</a>。</p></div>
       <div class="note tip"><b class="k">以後更新也要加</b><p>以後更新 LeLab 時，安裝指令一樣要加 <code>--torch-backend auto</code>，不然可能又裝回 CPU 版。</p></div>
       <div class="note tip"><b class="k">筆電訓練的注意事項</b><p>插著電源訓練，Windows 電源模式選「最佳效能」，關掉自動睡眠，底下墊高幫助散熱。訓練中可以照常用電腦，但不要闔上螢幕。</p></div>
       <label class="check"><input type="checkbox" id="ck-t04"><span><b>檢查點</b><code>nvidia-smi</code> 看得到 RTX 5090；執行 <code>lelab</code> 時，終端機沒有出現「PyTorch can't use CUDA」的警告。</span></label>
