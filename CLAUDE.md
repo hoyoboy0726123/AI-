@@ -15,6 +15,7 @@
 |---|---|
 | `so101-sop/` | SO-101 機械手臂中文施工手冊的原始碼，發布在 GitHub Pages 的 `so101/` |
 | `lelab-zh/` | 官方 LeLab 原始碼（git subtree），加上我們的中文／EN 切換外掛 |
+| `arm-studio/` | 手臂工作室 1.0：我們自己的簡易操作介面，架在 `lelab-zh` 上，說明看 `arm-studio/README.md` |
 | `app/`、`main.py`、`tests/`、`docs/` | 另一個專案（Office 自動化工具），和手臂無關，沒被要求就不要改 |
 
 `lelab-zh/CLAUDE.md` 是 LeLab 官方給開發者的說明。我們自己的外掛怎麼維護，看 `lelab-zh/I18N.zh-TW.md`。
@@ -40,7 +41,8 @@ Claude 下指令後看不到手臂的即時動作，也沒辦法在幾毫秒內�
 
 **可以直接執行（手臂不會動）：**
 - `nvidia-smi`、`lerobot-find-port`、`lerobot-find-cameras opencv`
-- 啟動 `lelab`
+- 啟動 `lelab` 或 `armstudio`（只啟動，不按連線以外的按鈕）
+- 手臂工作室的虛擬手臂模式
 - `force_probe.py` 的 `monitor`、`tare`、`cal`、`raw`
 - 建置手冊、跑測試
 
@@ -50,6 +52,7 @@ Claude 下指令後看不到手臂的即時動作，也沒辦法在幾毫秒內�
 - 會讓手臂動的指令：`lerobot-teleoperate`、`lerobot-record`、`lerobot-replay`、推論（讓 AI 操作）、`force_probe.py push`。
 - 任何連上手臂並送出動作的 Python 程式。
 - 呼叫 LeLab 開始遙控、重播、推論的 API。
+- 手臂工作室（`/studio-api/…`）接著真的手臂時的校正、錄製、遙控、播放、滑桿、放鬆。放鬆會讓手臂掉下來。
 
 問的時候要講清楚三件事：手臂會怎麼動、範圍多大、要有人站在旁邊並把手放在執行臂的電源旁。
 
@@ -89,6 +92,14 @@ lelab --stop          # 出現 port 8000 is already in use 時
 uv tool install --force --reinstall-package lelab --torch-backend auto --with-executables-from huggingface_hub ./lelab-zh   # 更新
 ```
 
+手臂工作室：
+
+```bash
+armstudio             # 啟動，瀏覽器打開 http://127.0.0.1:8000/studio/；原本的 LeLab 在 http://127.0.0.1:8000/
+armstudio --stop
+uv tool install --force --reinstall-package arm-studio --reinstall-package lelab --torch-backend auto --with-executables-from huggingface_hub ./arm-studio   # 安裝或更新
+```
+
 - RTX 50 系列要 CUDA 12.8 以上的 PyTorch。`lelab` 啟動時出現 `NVIDIA GPU detected but PyTorch can't use CUDA`，就照手冊 T-04 重裝。
 - 訓練步數 ≈ 總影格數（片段數 × 每段秒數 × 30）÷ 批次大小 × 5 到 10。
 
@@ -107,6 +118,13 @@ uv tool install --force --reinstall-package lelab --torch-backend auto --with-ex
 - 檢查：在 `lelab-zh/frontend` 執行 `npm ci`、`node scripts/i18n-check.mjs`、`npx vitest run src/i18n`、`npx vite build`。
 - 要送給官方的 PR 放在 `lelab-zh/zh-tools/upstream-pr/`。
 - 用詞：主控臂、執行臂、遙控、校準、資料集、片段、歸位、策略模型、推論、檢查點、工作、連接埠。關節名稱、檔名、模型名稱保留英文。
+
+## 手臂工作室（arm-studio）
+
+- 安全規則都在 `arm_studio/session.py`：出力前先把目標設成現在位置、限速、被擋住就停、停止時撐住。改這個檔案一定要跑測試，新行為要加測試。
+- 不要改 `lelab-zh` 的程式碼來配合它；需要 LeLab 的功能就呼叫它的 API。
+- 檢查：在 `arm-studio` 執行 `PYTHONPATH=.:../lelab-zh python -m pytest`、`ruff check .`；在 `arm-studio/ui` 執行 `npm ci`、`npm test`、`npm run build`。
+- 還沒有在實體手臂上跑過。第一次實機測試照 README 的「第一次接上真的手臂」。
 
 ## Git
 
