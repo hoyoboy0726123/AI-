@@ -2009,15 +2009,23 @@ if __name__ == &quot;__main__&quot;:
       </ol>
       <div class="codeblk"><div class="cap"><span>安裝或更新手臂工作室</span><button class="btn" type="button" data-copy>複製</button></div><pre>uv tool install --force --reinstall-package arm-studio --reinstall-package lelab --torch-backend auto --with-executables-from huggingface_hub ./AI-/arm-studio</pre></div>
       <ol class="do" start="4">
-        <li><strong>啟動。</strong>以後每次要用，執行 <code>armstudio</code> 就好，瀏覽器會自動打開 <code>http://127.0.0.1:8000/studio/</code>。第一次啟動比較慢，可能要等一分鐘。使用期間這個黑色視窗不要關。</li>
+        <li><strong>在桌面放一個圖示。</strong>只要做一次，以後就不用再打指令。</li>
       </ol>
-      <div class="codeblk"><div class="cap"><span>啟動手臂工作室</span><button class="btn" type="button" data-copy>複製</button></div><pre>armstudio</pre></div>
+      <div class="codeblk"><div class="cap"><span>放桌面圖示</span><button class="btn" type="button" data-copy>複製</button></div><pre>armstudio --shortcut</pre></div>
       <ol class="do" start="5">
-        <li><strong>結束。</strong>先用手扶住手臂，在畫面上按「放鬆手臂」，再回到黑色視窗按 <kbd>Ctrl</kbd> + <kbd>C</kbd>。</li>
+        <li><strong>雙擊桌面的「手臂工作室」。</strong>會出現一個黑色視窗，接著打開操作畫面。第一次會先顯示「正在啟動」，大約等一分鐘就自動進入。黑色視窗是控制手臂的程式，使用期間不要關，可以縮小。</li>
+        <li><strong>結束。</strong>先用手扶住手臂，在畫面上按「放鬆手臂」，再到黑色視窗按 <kbd>Ctrl</kbd> + <kbd>C</kbd>。</li>
       </ol>
+      <div class="note tip"><b class="k">沒有桌面圖示也能用</b><p>在終端機執行 <code>armstudio</code>，效果一樣，畫面會在瀏覽器打開：<code>http://127.0.0.1:8000/studio/</code>。</p></div>
+      <div class="note tip"><b class="k">想釘在工作列（選用）</b><p>手臂工作室可以裝成 App（PWA）。用 Edge 或 Chrome 打開上面的網址，按網址列右邊的安裝圖示。裝好的 App 只是畫面，控制手臂的程式還是要從桌面圖示啟動；沒啟動時它會顯示下面的說明，啟動後自動接上。</p></div>
+      <figure style="max-width:620px"><div class="photo"><img src="assets/img/studio/studio_off.webp" alt="深色畫面寫著手臂工作室還沒啟動，請雙擊桌面上的手臂工作室圖示，這個畫面會自動接上" width="1000" height="640" loading="lazy"></div><figcaption>程式還沒啟動時，App 會顯示這個畫面。</figcaption></figure>
       <div class="note tip"><b class="k">要不要另外裝 LeLab</b><p>不用。手臂工作室裡面已經包含中文版 LeLab，按上面的「進階功能」就會打開。如果兩個都裝了，一次只能開一個。</p></div>
-      <div class="note tip"><b class="k">出現「8000 連接埠已經有程式在用」</b><p>上一次的手臂工作室或 LeLab 還沒關掉。執行 <code>armstudio --stop</code>，再重新執行 <code>armstudio</code>。</p></div>
-      <label class="check"><input type="checkbox" id="ck-s01"><span><b>檢查點</b>執行 <code>armstudio</code> 後，瀏覽器自動打開，左邊看得到 3D 手臂，右邊有「連線」按鈕。</span></label>
+      <div class="note tip"><b class="k">出現「8000 連接埠已經有程式在用」</b><p>多半是 LeLab 還開著。執行 <code>armstudio --stop</code>，再重新啟動。</p></div>
+      <div class="note tip"><b class="k">怎麼更新</b><p>GitHub 有新版本時，不會自動升級。先放鬆手臂，在放 <code>AI-</code> 資料夾的那一層，一行一行執行下面的指令。桌面圖示和裝好的 App 都不用重裝，下次打開就是新畫面；錄好的動作和校正也會保留。</p></div>
+      <div class="codeblk"><div class="cap"><span>更新手臂工作室</span><button class="btn" type="button" data-copy>複製</button></div><pre>armstudio --stop
+git -C AI- pull
+uv tool install --force --reinstall-package arm-studio --reinstall-package lelab --torch-backend auto --with-executables-from huggingface_hub ./AI-/arm-studio</pre></div>
+      <label class="check"><input type="checkbox" id="ck-s01"><span><b>檢查點</b>雙擊桌面的「手臂工作室」後，左邊看得到 3D 手臂，右邊有「連線」按鈕。</span></label>
     </div>
   </article>
 
@@ -2133,6 +2141,7 @@ if __name__ == &quot;__main__&quot;:
         <table>
           <thead><tr><th>畫面上的訊息</th><th>處理方式</th></tr></thead>
           <tbody>
+            <tr><td>手臂工作室還沒啟動</td><td>雙擊桌面的「手臂工作室」圖示，畫面會自動接上</td></tr>
             <tr><td>沒有找到手臂</td><td>插好 USB 線和電源，再按「再試一次」</td></tr>
             <tr><td>找到 USB 了，但馬達沒有回應</td><td>看手臂電源有沒有插、驅動板的燈有沒有亮；Waveshare 跳線要在 B</td></tr>
             <tr><td>手臂少了馬達…</td><td>檢查訊息裡那一顆前後的三芯線有沒有插緊</td></tr>
@@ -2141,7 +2150,7 @@ if __name__ == &quot;__main__&quot;:
             <tr><td>有關節轉過頭，刻度跳掉了</td><td>把每個關節擺回正中間，重新校正</td></tr>
             <tr><td>手臂好像被東西擋住了</td><td>把東西移開，再試一次</td></tr>
             <tr><td>手臂還在出力</td><td>先扶住手臂，按「放鬆手臂」，再做原本要做的事</td></tr>
-            <tr><td>和手臂工作室的程式斷線了</td><td>手臂還在動就直接關執行臂的電源；再看黑色視窗還在不在，不在就重新執行 <code>armstudio</code></td></tr>
+            <tr><td>和手臂工作室的程式斷線了</td><td>手臂還在動就直接關執行臂的電源；再看黑色視窗還在不在，不在就重新雙擊桌面圖示</td></tr>
             <tr><td>停止指令沒有送到手臂</td><td><strong>直接關掉執行臂的電源</strong></td></tr>
           </tbody>
         </table>
