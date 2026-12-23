@@ -11,7 +11,7 @@ import sys
 import threading
 import traceback
 
-from . import __version__, launcher
+from . import __version__, launcher, update
 
 HOST = "127.0.0.1"
 PORT = 8000
@@ -37,6 +37,7 @@ def main() -> None:
     parser.add_argument("--shortcut", action="store_true", help="在桌面放一個圖示，以後雙擊就能啟動")
     parser.add_argument("--version", action="version", version=f"armstudio {__version__}")
     args = parser.parse_args()
+    update.remember_tools()
     if args.stop:
         _stop()
     elif args.shortcut:
@@ -88,20 +89,41 @@ def _run(window: bool, show: bool) -> None:
 
     config = uvicorn.Config(app, host=HOST, port=PORT, log_level="warning", timeout_graceful_shutdown=2)
     server = uvicorn.Server(config)
+    after: list[str] = []
     if os.name == "nt":
-        _windows_signals(server)
+        quit_now = _windows_signals(server)
+        update.restart_into = lambda command: _soon(lambda: quit_now(command))
+    else:
+
+        def stop_then(command: list[str]) -> None:
+            after.extend(command)
+            server.should_exit = True
+
+        update.restart_into = lambda command: _soon(lambda: stop_then(command))
     print("準備好了。")
     server.run()
+    if after:
+        os.execv(after[0], after)
 
 
-def _windows_signals(server) -> None:
-    """Windows 上 uvicorn 按 Ctrl+C 常常卡住（LeLab 也遇到），所以自己收尾後直接結束。"""
+def _soon(job) -> None:
+    """等這次的回應送回畫面，再結束程式。"""
+    timer = threading.Timer(0.5, job)
+    timer.daemon = True
+    timer.start()
+
+
+def _windows_signals(server):
+    """Windows 上 uvicorn 按 Ctrl+C 常常卡住（LeLab 也遇到），所以自己收尾後直接結束。
+
+    回傳的函式也是用同樣的方式結束，但結束前會先打開更新程式。
+    """
     import psutil
 
     server.install_signal_handlers = lambda: None
     server.capture_signals = contextlib.nullcontext
 
-    def shutdown(_signum, _frame) -> None:
+    def quit_now(then: list[str] | None = None) -> None:
         print("正在關閉…")
         # 訊號可能打斷正拿著鎖的主執行緒，所以收尾放到另一條執行緒，並限制等待時間。
         worker = threading.Thread(target=_clean_up, daemon=True)
@@ -110,12 +132,18 @@ def _windows_signals(server) -> None:
         for child in psutil.Process().children(recursive=True):
             with contextlib.suppress(psutil.NoSuchProcess):
                 child.terminate()
+        if then:
+            update.new_console(then)
         os._exit(0)
+
+    def shutdown(_signum, _frame) -> None:
+        quit_now()
 
     for name in ("SIGINT", "SIGTERM", "SIGBREAK"):
         if (sig := getattr(signal, name, None)) is not None:
             with contextlib.suppress(ValueError, OSError):
                 signal.signal(sig, shutdown)
+    return quit_now
 
 
 def _clean_up() -> None:

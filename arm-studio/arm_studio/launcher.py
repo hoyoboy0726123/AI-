@@ -34,7 +34,7 @@ def studio_running(base: str) -> bool:
 class _Starting(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         if self.path == "/studio-api/about":
-            kind, body = "application/json", b'{"starting": true}'
+            kind, body = "application/json", json.dumps(self.server.status).encode()
         else:
             page = UI_DIST / "offline.html"
             kind = "text/html; charset=utf-8"
@@ -54,12 +54,18 @@ class _StartingServer(ThreadingHTTPServer):
     daemon_threads = True
     # Windows 的 SO_REUSEADDR 會讓兩個程式搶到同一個連接埠
     allow_reuse_address = os.name != "nt"
+    status: dict
+
+
+def starting_page(host: str, port: int, status: dict | None = None) -> contextlib.AbstractContextManager:
+    """真的伺服器載入好之前，先在同一個連接埠顯示「正在啟動」或更新進度。"""
+    server = _StartingServer((host, port), _Starting)
+    server.status = {"starting": True} if status is None else status
+    return _serving(server)
 
 
 @contextlib.contextmanager
-def starting_page(host: str, port: int) -> Iterator[None]:
-    """真的伺服器載入好之前，先在同一個連接埠顯示「正在啟動」。"""
-    server = _StartingServer((host, port), _Starting)
+def _serving(server: _StartingServer) -> Iterator[None]:
     threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True).start()
     try:
         yield
@@ -115,9 +121,14 @@ Write-Output $final
 """
 
 
+def app_command() -> list[str]:
+    """用來啟動手臂工作室的指令。"""
+    return [os.path.abspath(shutil.which("armstudio") or sys.argv[0])]
+
+
 def make_shortcut() -> Path:
     """在桌面放一個圖示，雙擊就啟動。回傳圖示的位置。"""
-    exe = os.path.abspath(shutil.which("armstudio") or sys.argv[0])
+    exe = app_command()[0]
     if os.name == "nt":
         env = {
             **os.environ,

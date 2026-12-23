@@ -13,7 +13,15 @@
 uv tool install --force --reinstall-package arm-studio --reinstall-package lelab --torch-backend auto --with-executables-from huggingface_hub ./arm-studio
 ```
 
-第一次會下載好幾 GB。更新時先執行 `armstudio --stop` 和 `git pull`，再執行同一行。不會自動更新；更新後桌面圖示和 PWA 都不用重裝，會自動用新畫面。
+第一次會下載好幾 GB。有新版本時畫面上方會出現「有新版本」，按了才會更新；手臂在出力、在動作或這台電腦正在訓練時不能更新。更新後桌面圖示和 PWA 都不用重裝。手動更新：先執行 `armstudio --stop` 和 `git pull`，再執行同一行。
+
+### 發布新版本
+
+1. 改 `arm_studio/__init__.py` 的 `__version__`。
+2. 在 `arm_studio/release.json` 最上面加同一個版本號，用使用者看得懂的話寫多了什麼。
+3. 測試通過後推到 `claude/project-review-sos0lj`。使用者的電腦最慢約 7 小時內會看到提醒，按「檢查更新」馬上就有。
+
+提醒讀的是這個分支上的 `release.json`（網址在 `arm_studio/update.py`）。以後如果換分支，要先在舊分支發一版改好網址的。更新的做法：`update.py` 檢查並準備，`updater.py` 等程式結束後執行 `git pull --ff-only` 和 `uv tool install`，再重新打開。
 
 ## 使用
 

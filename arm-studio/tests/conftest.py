@@ -1,6 +1,6 @@
 import pytest
 
-from arm_studio import arms
+from arm_studio import arms, update
 from arm_studio.arms import VirtualArm
 from arm_studio.motions import MotionStore
 from arm_studio.session import HZ, Session
@@ -12,6 +12,16 @@ class Clock:
 
     def monotonic(self):
         return self.now
+
+
+@pytest.fixture(autouse=True)
+def no_real_updates(monkeypatch, tmp_path):
+    """測試不能連到 GitHub，也不能動到真的設定。"""
+    monkeypatch.setattr(update, "HOME", tmp_path / "studio-home")
+    monkeypatch.setattr(update, "RELEASE_URL", "http://127.0.0.1:9/release.json")
+    monkeypatch.setattr(update, "_releases", [])
+    monkeypatch.setattr(update, "_next_check", 0.0)
+    monkeypatch.setattr(update, "pending", False)
 
 
 @pytest.fixture

@@ -35,6 +35,13 @@ def lelab_busy() -> str | None:
     return None
 
 
+def training_here() -> bool:
+    """這台電腦是不是正在訓練 AI（雲端訓練不算）。"""
+    from lelab.jobs import job_registry
+
+    return any(job.state == "running" and job.runner == "local" for job in job_registry.list(limit=20))
+
+
 def stop_lelab() -> None:
     """一顆停止鍵全部都停：LeLab 正在做的動作也一起停。"""
     from lelab import record, replay, rollout, teleoperate

@@ -12,10 +12,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, WebSoc
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import __version__, detect
+from . import __version__, detect, update
 from .arms import LIMITS, MOTOR_ZH, MOTORS, Arm, RealArm, Role, VirtualArm
 from .cameras import snapshot
-from .interlock import lelab_busy, stop_lelab
+from .interlock import lelab_busy, stop_lelab, training_here
 from .log import logger
 from .motions import Motion, MotionStore
 from .session import Refused, Session
@@ -216,12 +216,40 @@ def make_router(hub: Hub, store: MotionStore) -> APIRouter:
 
     @api.get("/about")
     def about():
+        if update.pending:
+            return {"starting": True, "updating": "正在準備更新…"}
         return {
             "version": __version__,
             "joints": [
                 {"id": m, "name": MOTOR_ZH[m], "min": LIMITS[m][0], "max": LIMITS[m][1]} for m in MOTORS
             ],
         }
+
+    @api.get("/update")
+    def update_status(force: bool = False):
+        return update.check(force)
+
+    @api.post("/update/seen")
+    def update_seen():
+        update.forget_result()
+        return {}
+
+    @api.post("/update/start")
+    def update_start():
+        with talk():
+            if session.torque_on:
+                raise Refused("手臂還在出力。扶住它按「放鬆手臂」，再更新。")
+            if session.mode not in ("off", "idle"):
+                raise Refused("先做完或取消現在的步驟，再更新。")
+            if doing := lelab_busy():
+                raise Refused(f"手臂現在正在{doing}，先結束再更新。")
+            if training_here():
+                raise Refused("這台電腦正在訓練 AI，等訓練完成再更新。")
+            try:
+                update.start()
+            except update.CannotUpdate as reason:
+                raise Refused(str(reason)) from reason
+        return {}
 
     @api.get("/state")
     def state():

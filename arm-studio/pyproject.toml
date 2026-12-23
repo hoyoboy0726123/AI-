@@ -28,7 +28,7 @@ packages = ["arm_studio"]
 version = { attr = "arm_studio.__version__" }
 
 [tool.setuptools.package-data]
-arm_studio = ["ui_dist/**/*"]
+arm_studio = ["ui_dist/**/*", "release.json"]
 
 [tool.ruff]
 target-version = "py312"

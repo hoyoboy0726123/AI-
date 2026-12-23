@@ -29,6 +29,11 @@
         <p>第一次大約要一分鐘，好了會自動進入，不用按任何東西。</p>
         <p id="slow" hidden>等得有點久。看看黑色視窗有沒有出現錯誤訊息，有的話拍下來。</p>
       </section>
+      <section id="updating" hidden>
+        <h1>正在更新…</h1>
+        <p id="step"></p>
+        <p>完成後會自動打開，不用按任何東西。黑色視窗請不要關。</p>
+      </section>
       <section id="off" hidden>
         <h1>手臂工作室還沒啟動</h1>
         <p>雙擊桌面上的「手臂工作室」圖示，這個畫面會自動接上。</p>
@@ -40,20 +45,24 @@
       const $ = (id) => document.getElementById(id);
       const began = Date.now();
       let seen = false; // 看過「啟動中」
+      let updating = null;
       let misses = 0;
       async function check() {
         try {
           const about = await (await fetch("/studio-api/about", { cache: "no-store" })).json();
           if (about.joints) return location.replace("/studio/");
           seen = true;
+          updating = about.updating ?? null;
           misses = 0;
         } catch {
           misses++;
         }
         // 從啟動畫面換到真的程式時會斷一下，不要馬上說沒啟動
-        const off = misses > (seen ? 10 : 0);
+        const off = misses > (updating ? 40 : seen ? 10 : 0);
         $("off").hidden = !off;
-        $("starting").hidden = off;
+        $("updating").hidden = off || !updating;
+        $("starting").hidden = off || Boolean(updating);
+        $("step").textContent = updating;
         $("slow").hidden = Date.now() - began < 150000;
         setTimeout(check, 1000);
       }

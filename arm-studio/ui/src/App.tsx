@@ -4,6 +4,7 @@ import { Arm3D, type View } from "./Arm3D";
 import { JOINTS, live, MOVING, studio, useLive, type MotionDetail, type Pose } from "./api";
 import { ArmPanel } from "./ArmPanel";
 import { MIDDLE, poseAt } from "./pose";
+import { useUpdate } from "./update";
 import { ActContext, Boundary, Dialog, type Act, type Ask } from "./ui";
 
 export function App() {
@@ -67,6 +68,7 @@ export function App() {
     return null;
   }, [preview, s.needsCalibration, s.mode]);
 
+  const update = useUpdate(act, setAsk);
   const context = useMemo(() => ({ act, ask: setAsk }), [act]);
   const showCameras = s.lelab === "錄 AI 資料" && cameras.length > 0;
 
@@ -92,6 +94,7 @@ export function App() {
               進階功能
             </a>
           </nav>
+          {update.badge}
           <Health />
         </header>
 
@@ -143,6 +146,7 @@ export function App() {
                 <button onClick={() => setError(null)}>知道了</button>
               </p>
             )}
+            {update.result}
             <ServerNotice />
             <Boundary key={tab}>
               {tab === "arm" ? (
@@ -151,6 +155,7 @@ export function App() {
                 <AiPanel onCameras={setCameras} />
               )}
             </Boundary>
+            {update.footer}
           </aside>
         </main>
 
