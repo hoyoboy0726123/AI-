@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>手臂工作室</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #142b33; color: #fff;
+        font: 18px/1.7 system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+      main { max-width: 30em; padding: 24px; }
+      svg { width: 72px; height: 72px; }
+      h1 { font-size: 28px; line-height: 1.3; margin: 16px 0 8px; }
+      p { margin: 8px 0; color: #d5e2e5; }
+      .warn { color: #ffcf70; }
+      code { background: #0b1a1f; padding: 2px 8px; border-radius: 6px; }
+      [hidden] { display: none; }
+      circle { animation: blink 1.2s ease-in-out infinite alternate; }
+      @keyframes blink { to { opacity: 0.25; } }
+      @media (prefers-reduced-motion: reduce) { circle { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <main role="status">
+      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#ffb020" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 25h9M12 25V15l9-7" /><circle cx="23" cy="7" r="3" fill="#fff" stroke="none" />
+      </svg>
+      <section id="starting">
+        <h1>正在啟動…</h1>
+        <p>第一次大約要一分鐘，好了會自動進入，不用按任何東西。</p>
+        <p id="slow" hidden>等得有點久。看看黑色視窗有沒有出現錯誤訊息，有的話拍下來。</p>
+      </section>
+      <section id="off" hidden>
+        <h1>手臂工作室還沒啟動</h1>
+        <p>雙擊桌面上的「手臂工作室」圖示，這個畫面會自動接上。</p>
+        <p>桌面沒有圖示的話，在終端機執行 <code>armstudio</code>。</p>
+        <p class="warn">如果手臂還在動或還在出力，請扶住它，直接關掉執行臂的電源。</p>
+      </section>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const began = Date.now();
+      let seen = false; // 看過「啟動中」
+      let misses = 0;
+      async function check() {
+        try {
+          const about = await (await fetch("/studio-api/about", { cache: "no-store" })).json();
+          if (about.joints) return location.replace("/studio/");
+          seen = true;
+          misses = 0;
+        } catch {
+          misses++;
+        }
+        // 從啟動畫面換到真的程式時會斷一下，不要馬上說沒啟動
+        const off = misses > (seen ? 10 : 0);
+        $("off").hidden = !off;
+        $("starting").hidden = off;
+        $("slow").hidden = Date.now() - began < 150000;
+        setTimeout(check, 1000);
+      }
+      check();
+    </script>
+  </body>
+</html>

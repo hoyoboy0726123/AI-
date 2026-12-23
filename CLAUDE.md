@@ -96,6 +96,7 @@ uv tool install --force --reinstall-package lelab --torch-backend auto --with-ex
 
 ```bash
 armstudio             # 啟動，瀏覽器打開 http://127.0.0.1:8000/studio/；原本的 LeLab 在 http://127.0.0.1:8000/
+armstudio --shortcut  # 在桌面放圖示，雙擊就能啟動
 armstudio --stop
 uv tool install --force --reinstall-package arm-studio --reinstall-package lelab --torch-backend auto --with-executables-from huggingface_hub ./arm-studio   # 安裝或更新
 ```

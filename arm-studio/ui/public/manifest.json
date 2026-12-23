@@ -1,0 +1,17 @@
+{
+  "id": "/studio/",
+  "name": "手臂工作室",
+  "short_name": "手臂工作室",
+  "description": "SO-101 機械手臂的簡單操作介面",
+  "lang": "zh-Hant-TW",
+  "start_url": "/studio/",
+  "scope": "/studio/",
+  "display": "standalone",
+  "background_color": "#142b33",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

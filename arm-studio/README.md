@@ -13,14 +13,21 @@
 uv tool install --force --reinstall-package arm-studio --reinstall-package lelab --torch-backend auto --with-executables-from huggingface_hub ./arm-studio
 ```
 
-第一次會下載好幾 GB。更新時先 `git pull`，再執行同一行。
+第一次會下載好幾 GB。更新時先執行 `armstudio --stop` 和 `git pull`，再執行同一行。不會自動更新；更新後桌面圖示和 PWA 都不用重裝，會自動用新畫面。
 
 ## 使用
 
 ```bash
-armstudio          # 啟動，瀏覽器會自動打開 http://127.0.0.1:8000/studio/
-armstudio --stop   # 出現「連接埠已經有程式在用」時
+armstudio --shortcut   # 在桌面放圖示，以後雙擊就能啟動（只要做一次）
+armstudio              # 或直接啟動，瀏覽器會自動打開 http://127.0.0.1:8000/studio/
+armstudio --stop       # 出現「連接埠已經有程式在用」時，還有更新之前
 ```
+
+第一次啟動要載入 PyTorch，大約一分鐘，畫面會先顯示「正在啟動」，好了自動進入。
+
+也可以用 Edge 或 Chrome 裝成 App（PWA），釘在工作列。App 只是畫面，控制手臂的程式還是要用桌面圖示或 `armstudio` 啟動。為了安全，只有這台電腦連得到，手機和平板不行。
+
+Windows 的桌面圖示還沒有在真的 Windows 電腦上試過。
 
 1. **連線**：自動掃描 USB、檢查六顆馬達，用電壓分辨執行臂（12V）和主控臂（5V）。連線時手臂不會動。
 2. **校正**：只有第一次要做。照 3D 畫面擺好姿勢，再把每個關節推到兩端，六條都變綠就完成。以前用 LeRobot 或 LeLab 校準過的檔案會直接沿用。
@@ -79,6 +86,7 @@ arm_studio/session.py    控制核心與所有安全規則
 arm_studio/motions.py    動作檔
 arm_studio/api.py        /studio-api/… 和即時狀態
 arm_studio/interlock.py  和 LeLab 輪流使用手臂
+arm_studio/launcher.py   啟動中的畫面、獨立視窗、桌面圖示
 arm_studio/server.py     把畫面和 API 加到 LeLab 的伺服器上
 ui/                      畫面（React、three.js）
 ```
